@@ -34,4 +34,11 @@ contextBridge.exposeInMainWorld('animaAPI', {
   onRemoteRemoved: (cb: (data: { id: string }) => void) => {
     ipcRenderer.on('remote-removed', (_event, data) => cb(data));
   },
+
+  // Theme management
+  getTheme: () => ipcRenderer.invoke('get-theme'),
+  setTheme: (themeId: string) => ipcRenderer.invoke('set-theme', themeId),
+  onThemeChanged: (cb: (themeId: string) => void) => {
+    ipcRenderer.on('theme-changed', (_event, themeId) => cb(themeId));
+  },
 });

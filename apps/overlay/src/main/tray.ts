@@ -1,6 +1,6 @@
 import { Tray, Menu, nativeImage, app, BrowserWindow, screen, ipcMain, dialog } from 'electron';
 import { ACCESSORIES } from '@anima/evolution';
-import { getRemoteAgentList, addRemoteAgentFromTray, removeRemoteAgentFromTray } from './ipc.js';
+import { getRemoteAgentList, addRemoteAgentFromTray, removeRemoteAgentFromTray, getCurrentThemeId, setThemeFromTray } from './ipc.js';
 
 const OVERLAY_SIZE = 160;
 const MARGIN = 20;
@@ -14,17 +14,43 @@ let trayRef: Tray | null = null;
  * and accessory management.
  */
 function createTrayIcon(): Electron.NativeImage {
-  // Create a 16x16 circle icon for the tray (macOS template image)
-  // Using a data URL with a simple filled circle
-  const size = 32; // @2x for retina
-  const canvas = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-    <circle cx="16" cy="16" r="12" fill="black"/>
-    <circle cx="12" cy="13" r="3" fill="white"/>
-    <circle cx="20" cy="13" r="3" fill="white"/>
-    <path d="M11 20 Q16 24 21 20" stroke="white" stroke-width="1.5" fill="none"/>
-  </svg>`;
-  const dataUrl = `data:image/svg+xml;base64,${Buffer.from(canvas).toString('base64')}`;
-  const icon = nativeImage.createFromDataURL(dataUrl);
+  // Create a 16x16 tray icon using raw RGBA pixel buffer.
+  // SVG data URLs can be unreliable on some macOS + Electron combos,
+  // so we draw a simple face with raw pixels instead.
+  const size = 16;
+  const buf = Buffer.alloc(size * size * 4, 0); // RGBA, all transparent
+
+  function setPixel(x: number, y: number, r: number, g: number, b: number, a: number) {
+    if (x < 0 || x >= size || y < 0 || y >= size) return;
+    const i = (y * size + x) * 4;
+    buf[i] = r; buf[i+1] = g; buf[i+2] = b; buf[i+3] = a;
+  }
+
+  // Draw a filled circle (face)
+  const cx = 7.5, cy = 7.5, r = 7;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const dx = x - cx, dy = y - cy;
+      if (dx*dx + dy*dy <= r*r) {
+        setPixel(x, y, 0, 0, 0, 255); // Black fill
+      }
+    }
+  }
+
+  // Eyes (white dots)
+  for (const [ex, ey] of [[5,6],[10,6]]) {
+    setPixel(ex, ey, 255, 255, 255, 255);
+    setPixel(ex+1, ey, 255, 255, 255, 255);
+    setPixel(ex, ey+1, 255, 255, 255, 255);
+    setPixel(ex+1, ey+1, 255, 255, 255, 255);
+  }
+
+  // Smile (white arc)
+  for (const [sx, sy] of [[5,10],[6,11],[7,11],[8,11],[9,11],[10,10]]) {
+    setPixel(sx, sy, 255, 255, 255, 255);
+  }
+
+  const icon = nativeImage.createFromBuffer(buf, { width: size, height: size });
   icon.setTemplateImage(true); // macOS: adapts to light/dark menu bar
   return icon;
 }
@@ -174,8 +200,9 @@ function rebuildMenu(
     const equippedIds = evoData.equippedAccessories || [];
 
     if (unlockedIds.length > 0) {
+      const activeTheme = getCurrentThemeId();
       const accessoryItems: Electron.MenuItemConstructorOptions[] = ACCESSORIES
-        .filter(a => unlockedIds.includes(a.id))
+        .filter(a => a.theme === activeTheme && unlockedIds.includes(a.id))
         .map(a => ({
           label: `${equippedIds.includes(a.id) ? '✓ ' : '  '}${a.name}`,
           click: () => {
@@ -238,6 +265,27 @@ function rebuildMenu(
   items.push({
     label: 'Remote Agents',
     submenu: remoteItems,
+  });
+  items.push({ type: 'separator' });
+
+  // Theme selector
+  const currentTheme = getCurrentThemeId();
+  const themes = [
+    { id: 'claude-droid', label: 'Claude Droid' },
+    { id: 'pixel-pet', label: 'Pixel Pet' },
+    { id: 'rpg-hero', label: 'RPG Hero' },
+  ];
+  items.push({
+    label: 'Theme',
+    submenu: themes.map(t => ({
+      label: t.label,
+      type: 'radio' as const,
+      checked: currentTheme === t.id,
+      click: async () => {
+        await setThemeFromTray(t.id);
+        rebuildMenu(tray, overlayWindow, moveToCorner, evoData);
+      },
+    })),
   });
   items.push({ type: 'separator' });
 

@@ -19,6 +19,7 @@ let saveTimer: ReturnType<typeof setInterval> | null = null;
 let dirty = false;
 let onEvolutionUpdate: ((data: any) => void) | null = null;
 let overlayWindow: BrowserWindow | null = null;
+let currentThemeId = 'claude-droid';
 
 /** Store a reference to the overlay window for interactive features */
 export function setOverlayWindow(win: BrowserWindow): void {
@@ -38,6 +39,45 @@ const remoteAgents = new Map<string, RemoteAgent>();
 
 function getRemotesPath(): string {
   return path.join(os.homedir(), '.anima', 'remotes.json');
+}
+
+// ── Theme persistence ───────────────────────────────────────────
+
+function getThemePath(): string {
+  return path.join(os.homedir(), '.anima', 'theme.json');
+}
+
+async function loadThemePreference(): Promise<string> {
+  try {
+    const data = await fs.readFile(getThemePath(), 'utf-8');
+    const parsed = JSON.parse(data);
+    if (parsed && typeof parsed.themeId === 'string') {
+      return parsed.themeId;
+    }
+  } catch {
+    // File doesn't exist or invalid — use default
+  }
+  return 'claude-droid';
+}
+
+async function saveThemePreference(themeId: string): Promise<void> {
+  const themePath = getThemePath();
+  await fs.mkdir(path.dirname(themePath), { recursive: true });
+  await fs.writeFile(themePath, JSON.stringify({ themeId }, null, 2));
+}
+
+/** Get current theme ID (for tray menu) */
+export function getCurrentThemeId(): string {
+  return currentThemeId;
+}
+
+/** Set theme from tray — persists + notifies renderer */
+export async function setThemeFromTray(themeId: string): Promise<void> {
+  currentThemeId = themeId;
+  await saveThemePreference(themeId);
+  if (overlayWindow && !overlayWindow.isDestroyed()) {
+    overlayWindow.webContents.send('theme-changed', themeId);
+  }
 }
 
 async function loadRemoteAgents(): Promise<void> {
@@ -214,6 +254,19 @@ export async function setupIPC(): Promise<AnimaServer> {
   ipcMain.handle('get-remote-agents', () => {
     return getRemoteAgentList();
   });
+
+  // --- Theme management IPC ---
+
+  ipcMain.handle('get-theme', () => currentThemeId);
+
+  ipcMain.handle('set-theme', async (_event, themeId: string) => {
+    await setThemeFromTray(themeId);
+    return true;
+  });
+
+  // Load saved theme preference
+  currentThemeId = await loadThemePreference();
+  console.log(`[anima] Theme preference loaded: ${currentThemeId}`);
 
   // Load saved remotes and notify renderer after window loads
   await loadRemoteAgents();

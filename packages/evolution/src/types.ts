@@ -80,29 +80,70 @@ export interface Accessory {
   domain: Domain | null;
   /** Minimum domain XP to unlock (if domain is set) */
   domainXpRequired: number;
+  /** Which theme this accessory belongs to (for filtering in tray/overlay) */
+  theme: string;
 }
 
 /**
  * Predefined accessories that unlock based on evolution + domain specialization.
  */
 export const ACCESSORIES: Accessory[] = [
+  // ── Claude Droid theme (10) ──────────────────────────────────
   // Juvenile unlocks (XP 100+)
-  { id: 'tiny-sparkle', name: 'Tiny Sparkle', layer: 'effect', minStage: EvolutionStage.Juvenile, domain: null, domainXpRequired: 0 },
+  { id: 'tiny-sparkle', name: 'Tiny Sparkle', layer: 'effect', minStage: EvolutionStage.Juvenile, domain: null, domainXpRequired: 0, theme: 'claude-droid' },
 
   // Adult unlocks (XP 500+) — domain-neutral
-  { id: 'glow-ring', name: 'Glow Ring', layer: 'aura', minStage: EvolutionStage.Adult, domain: null, domainXpRequired: 0 },
+  { id: 'glow-ring', name: 'Glow Ring', layer: 'aura', minStage: EvolutionStage.Adult, domain: null, domainXpRequired: 0, theme: 'claude-droid' },
 
   // Veteran unlocks (XP 1500+) — domain-specific
-  { id: 'hacker-hood', name: 'Hacker Hood', layer: 'hat', minStage: EvolutionStage.Veteran, domain: Domain.Coder, domainXpRequired: 500 },
-  { id: 'scholar-glasses', name: 'Scholar Glasses', layer: 'hat', minStage: EvolutionStage.Veteran, domain: Domain.Scholar, domainXpRequired: 500 },
-  { id: 'guardian-shield', name: 'Guardian Shield', layer: 'held', minStage: EvolutionStage.Veteran, domain: Domain.Guardian, domainXpRequired: 500 },
-  { id: 'rocket-boots', name: 'Rocket Boots', layer: 'body', minStage: EvolutionStage.Veteran, domain: Domain.Engineer, domainXpRequired: 500 },
+  { id: 'hacker-hood', name: 'Hacker Hood', layer: 'hat', minStage: EvolutionStage.Veteran, domain: Domain.Coder, domainXpRequired: 500, theme: 'claude-droid' },
+  { id: 'scholar-glasses', name: 'Scholar Glasses', layer: 'hat', minStage: EvolutionStage.Veteran, domain: Domain.Scholar, domainXpRequired: 500, theme: 'claude-droid' },
+  { id: 'guardian-shield', name: 'Guardian Shield', layer: 'held', minStage: EvolutionStage.Veteran, domain: Domain.Guardian, domainXpRequired: 500, theme: 'claude-droid' },
+  { id: 'rocket-boots', name: 'Rocket Boots', layer: 'body', minStage: EvolutionStage.Veteran, domain: Domain.Engineer, domainXpRequired: 500, theme: 'claude-droid' },
 
   // Master unlocks (XP 5000+) — domain-specific auras
-  { id: 'cyber-aura', name: 'Cyber Aura', layer: 'aura', minStage: EvolutionStage.Master, domain: Domain.Coder, domainXpRequired: 2000 },
-  { id: 'wisdom-aura', name: 'Wisdom Aura', layer: 'aura', minStage: EvolutionStage.Master, domain: Domain.Scholar, domainXpRequired: 2000 },
-  { id: 'flame-aura', name: 'Flame Aura', layer: 'aura', minStage: EvolutionStage.Master, domain: Domain.Guardian, domainXpRequired: 2000 },
-  { id: 'lightning-aura', name: 'Lightning Aura', layer: 'aura', minStage: EvolutionStage.Master, domain: Domain.Engineer, domainXpRequired: 2000 },
+  { id: 'cyber-aura', name: 'Cyber Aura', layer: 'aura', minStage: EvolutionStage.Master, domain: Domain.Coder, domainXpRequired: 2000, theme: 'claude-droid' },
+  { id: 'wisdom-aura', name: 'Wisdom Aura', layer: 'aura', minStage: EvolutionStage.Master, domain: Domain.Scholar, domainXpRequired: 2000, theme: 'claude-droid' },
+  { id: 'flame-aura', name: 'Flame Aura', layer: 'aura', minStage: EvolutionStage.Master, domain: Domain.Guardian, domainXpRequired: 2000, theme: 'claude-droid' },
+  { id: 'lightning-aura', name: 'Lightning Aura', layer: 'aura', minStage: EvolutionStage.Master, domain: Domain.Engineer, domainXpRequired: 2000, theme: 'claude-droid' },
+
+  // ── Pixel Pet theme (10) ─────────────────────────────────────
+  // Juvenile unlocks
+  { id: 'pet-tiny-bow', name: 'Tiny Bow', layer: 'hat', minStage: EvolutionStage.Juvenile, domain: null, domainXpRequired: 0, theme: 'pixel-pet' },
+
+  // Adult unlocks
+  { id: 'pet-flower-crown', name: 'Flower Crown', layer: 'hat', minStage: EvolutionStage.Adult, domain: null, domainXpRequired: 0, theme: 'pixel-pet' },
+
+  // Veteran unlocks — domain-specific
+  { id: 'pet-pixel-headphones', name: 'Pixel Headphones', layer: 'hat', minStage: EvolutionStage.Veteran, domain: Domain.Coder, domainXpRequired: 500, theme: 'pixel-pet' },
+  { id: 'pet-wizard-hat', name: 'Wizard Hat', layer: 'hat', minStage: EvolutionStage.Veteran, domain: Domain.Scholar, domainXpRequired: 500, theme: 'pixel-pet' },
+  { id: 'pet-pixel-helmet', name: 'Pixel Helmet', layer: 'hat', minStage: EvolutionStage.Veteran, domain: Domain.Guardian, domainXpRequired: 500, theme: 'pixel-pet' },
+  { id: 'pet-propeller-cap', name: 'Propeller Cap', layer: 'hat', minStage: EvolutionStage.Veteran, domain: Domain.Engineer, domainXpRequired: 500, theme: 'pixel-pet' },
+
+  // Master unlocks — domain-specific auras
+  { id: 'pet-cyber-glow', name: 'Cyber Glow', layer: 'aura', minStage: EvolutionStage.Master, domain: Domain.Coder, domainXpRequired: 2000, theme: 'pixel-pet' },
+  { id: 'pet-wisdom-glow', name: 'Wisdom Glow', layer: 'aura', minStage: EvolutionStage.Master, domain: Domain.Scholar, domainXpRequired: 2000, theme: 'pixel-pet' },
+  { id: 'pet-flame-glow', name: 'Flame Glow', layer: 'aura', minStage: EvolutionStage.Master, domain: Domain.Guardian, domainXpRequired: 2000, theme: 'pixel-pet' },
+  { id: 'pet-lightning-glow', name: 'Lightning Glow', layer: 'aura', minStage: EvolutionStage.Master, domain: Domain.Engineer, domainXpRequired: 2000, theme: 'pixel-pet' },
+
+  // ── RPG Hero theme (10) ──────────────────────────────────────
+  // Juvenile unlocks
+  { id: 'rpg-wooden-shield', name: 'Wooden Shield', layer: 'held', minStage: EvolutionStage.Juvenile, domain: null, domainXpRequired: 0, theme: 'rpg-hero' },
+
+  // Adult unlocks
+  { id: 'rpg-iron-helm', name: 'Iron Helm', layer: 'hat', minStage: EvolutionStage.Adult, domain: null, domainXpRequired: 0, theme: 'rpg-hero' },
+
+  // Veteran unlocks — domain-specific
+  { id: 'rpg-cyber-visor', name: 'Cyber Visor', layer: 'hat', minStage: EvolutionStage.Veteran, domain: Domain.Coder, domainXpRequired: 500, theme: 'rpg-hero' },
+  { id: 'rpg-enchanted-tome', name: 'Enchanted Tome', layer: 'held', minStage: EvolutionStage.Veteran, domain: Domain.Scholar, domainXpRequired: 500, theme: 'rpg-hero' },
+  { id: 'rpg-golden-shield', name: 'Golden Shield', layer: 'held', minStage: EvolutionStage.Veteran, domain: Domain.Guardian, domainXpRequired: 500, theme: 'rpg-hero' },
+  { id: 'rpg-clockwork-wings', name: 'Clockwork Wings', layer: 'body', minStage: EvolutionStage.Veteran, domain: Domain.Engineer, domainXpRequired: 500, theme: 'rpg-hero' },
+
+  // Master unlocks — domain-specific auras
+  { id: 'rpg-cyber-aura', name: 'Techno Aura', layer: 'aura', minStage: EvolutionStage.Master, domain: Domain.Coder, domainXpRequired: 2000, theme: 'rpg-hero' },
+  { id: 'rpg-arcane-aura', name: 'Arcane Aura', layer: 'aura', minStage: EvolutionStage.Master, domain: Domain.Scholar, domainXpRequired: 2000, theme: 'rpg-hero' },
+  { id: 'rpg-holy-aura', name: 'Holy Aura', layer: 'aura', minStage: EvolutionStage.Master, domain: Domain.Guardian, domainXpRequired: 2000, theme: 'rpg-hero' },
+  { id: 'rpg-steam-aura', name: 'Steam Aura', layer: 'aura', minStage: EvolutionStage.Master, domain: Domain.Engineer, domainXpRequired: 2000, theme: 'rpg-hero' },
 ];
 
 export const ACCESSORY_COUNT = ACCESSORIES.length;

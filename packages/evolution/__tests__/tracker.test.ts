@@ -28,9 +28,9 @@ function makeEvent(
 // ---- Registration & Count Tests ----
 
 describe('Evolution — registration completeness', () => {
-  it('has exactly 10 accessories defined', () => {
+  it('has exactly 30 accessories defined (10 per theme)', () => {
     expect(ACCESSORIES).toHaveLength(ACCESSORY_COUNT);
-    expect(ACCESSORY_COUNT).toBe(10);
+    expect(ACCESSORY_COUNT).toBe(30);
   });
 
   it('every AgentState has a domain mapping', () => {
@@ -50,6 +50,21 @@ describe('Evolution — registration completeness', () => {
       expect(EVOLUTION_THRESHOLDS[i].xpRequired).toBeGreaterThan(
         EVOLUTION_THRESHOLDS[i - 1].xpRequired,
       );
+    }
+  });
+
+  it('has 10 accessories per theme', () => {
+    const themes = ['claude-droid', 'pixel-pet', 'rpg-hero'];
+    for (const theme of themes) {
+      const count = ACCESSORIES.filter(a => a.theme === theme).length;
+      expect(count).toBe(10);
+    }
+  });
+
+  it('every accessory has a valid theme field', () => {
+    const validThemes = new Set(['claude-droid', 'pixel-pet', 'rpg-hero']);
+    for (const acc of ACCESSORIES) {
+      expect(validThemes.has(acc.theme)).toBe(true);
     }
   });
 
