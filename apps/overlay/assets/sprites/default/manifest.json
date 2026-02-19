@@ -1,0 +1,36 @@
+{
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "animations": {
+    "idle":        { "row": 0,  "frameCount": 4,  "fps": 4,  "loop": true },
+    "thinking":    { "row": 1,  "frameCount": 6,  "fps": 8,  "loop": true },
+    "coding":      { "row": 2,  "frameCount": 8,  "fps": 12, "loop": true },
+    "researching": { "row": 3,  "frameCount": 6,  "fps": 8,  "loop": true },
+    "auditing":    { "row": 4,  "frameCount": 6,  "fps": 8,  "loop": true },
+    "waiting":     { "row": 5,  "frameCount": 4,  "fps": 4,  "loop": true },
+    "error":       { "row": 6,  "frameCount": 6,  "fps": 10, "loop": false, "nextState": "idle" },
+    "success":     { "row": 7,  "frameCount": 8,  "fps": 10, "loop": false, "nextState": "idle" },
+    "listening":   { "row": 8,  "frameCount": 4,  "fps": 6,  "loop": true },
+    "speaking":    { "row": 9,  "frameCount": 6,  "fps": 8,  "loop": true },
+    "tool_use":    { "row": 10, "frameCount": 6,  "fps": 10, "loop": true },
+    "deploying":   { "row": 11, "frameCount": 8,  "fps": 8,  "loop": true },
+    "sleeping":    { "row": 12, "frameCount": 4,  "fps": 2,  "loop": true }
+  },
+  "toolSprites": {
+    "Bash":      { "x": 0,   "y": 0, "width": 24, "height": 24 },
+    "Edit":      { "x": 24,  "y": 0, "width": 24, "height": 24 },
+    "Write":     { "x": 48,  "y": 0, "width": 24, "height": 24 },
+    "Read":      { "x": 72,  "y": 0, "width": 24, "height": 24 },
+    "Glob":      { "x": 96,  "y": 0, "width": 24, "height": 24 },
+    "Grep":      { "x": 120, "y": 0, "width": 24, "height": 24 },
+    "WebSearch": { "x": 0,   "y": 24, "width": 24, "height": 24 },
+    "WebFetch":  { "x": 24,  "y": 24, "width": 24, "height": 24 },
+    "Task":      { "x": 48,  "y": 24, "width": 24, "height": 24 }
+  },
+  "toolSpriteSheet": "tools.png",
+  "toolAnchor": { "x": 40, "y": 32 },
+  "toolAnchorOverrides": {
+    "coding": { "x": 44, "y": 28 },
+    "researching": { "x": 36, "y": 30 }
+  }
+}

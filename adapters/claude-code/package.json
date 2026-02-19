@@ -1,0 +1,19 @@
+{
+  "name": "@anima/adapter-claude-code",
+  "version": "0.1.0",
+  "description": "Claude Code hooks adapter for Anima overlay",
+  "type": "module",
+  "bin": {
+    "anima-claude-install": "./install.mjs"
+  },
+  "scripts": {
+    "install-hooks": "node install.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.5.0",
+    "vitest": "^3.0.0",
+    "ws": "^8.18.0"
+  }
+}

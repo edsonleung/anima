@@ -1,0 +1,15 @@
+* {
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  overflow: hidden;
+  background: transparent;
+  width: 128px;
+  height: 128px;
+}
+
+canvas {
+  display: block;
+}
